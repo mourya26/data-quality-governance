@@ -1,0 +1,52 @@
+LIST @my_stage;
+
+-- LOAD CUSTOMERS
+COPY INTO STAGING.CUSTOMERS
+FROM @my_stage/olist_customers_dataset.csv
+FILE_FORMAT = (
+    TYPE = 'CSV'
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+    SKIP_HEADER = 1
+)
+ON_ERROR = 'CONTINUE';
+
+-- LOAD ORDERS
+COPY INTO STAGING.ORDERS
+FROM @my_stage/olist_orders_dataset.csv
+FILE_FORMAT = (
+    TYPE = 'CSV'
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+    SKIP_HEADER = 1
+)
+ON_ERROR = 'CONTINUE';
+
+-- LOAD TRANSACTIONS
+COPY INTO STAGING.TRANSACTIONS
+FROM @my_stage/olist_order_payments_dataset.csv
+FILE_FORMAT = (
+    TYPE = 'CSV'
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+    SKIP_HEADER = 1
+)
+ON_ERROR = 'CONTINUE';
+
+
+SELECT COUNT(*) FROM STAGING.CUSTOMERS;
+SELECT COUNT(*) FROM STAGING.ORDERS;
+SELECT COUNT(*) FROM STAGING.TRANSACTIONS;
+
+-- Orders without customers
+SELECT COUNT(*)
+FROM STAGING.ORDERS o
+LEFT JOIN STAGING.CUSTOMERS c
+ON o.customer_id = c.customer_id
+WHERE c.customer_id IS NULL;
+
+-- Payments without orders
+SELECT COUNT(*)
+FROM STAGING.TRANSACTIONS t
+LEFT JOIN STAGING.ORDERS o
+ON t.order_id = o.order_id
+WHERE o.order_id IS NULL;
+
+
